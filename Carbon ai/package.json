@@ -1,0 +1,13 @@
+{
+  "name": "zhuxiaotan",
+  "version": "1.0.0",
+  "description": "珠海碳普惠助手 - 珠小碳",
+  "main": "api/chat.js",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "keywords": ["carbon", "ai", "assistant"],
+  "author": "",
+  "license": "MIT"
+}

@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>珠小碳 · 珠海碳普惠助手</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", sans-serif
+    }
+
+    body {
+      background: #e8f5e9;
+      padding: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+      color: #2e7d32
+    }
+
+    header {
+      text-align: center;
+      margin: 20px 0;
+      padding: 15px;
+      background: #4caf50;
+      color: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      position: relative
+    }
+
+    .login-btn {
+      position: absolute;
+      top: 50%;
+      right: 15px;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      padding: 8px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease
+    }
+
+    .login-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-50%) scale(1.05)
+    }
+
+    .login-btn.logged-in {
+      background: #1b5e20;
+      border-color: #4caf50
+    }
+
+    .chat-box {
+      height: 400px;
+      overflow-y: auto;
+      border: 2px solid #81c784;
+      border-radius: 12px;
+      padding: 15px;
+      background: white;
+      margin: 15px 0;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05)
+    }
+
+    .msg {
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 18px;
+      max-width: 80%;
+      line-height: 1.5
+    }
+
+    .user {
+      background: #e3f2fd;
+      margin-left: auto;
+      border-bottom-right-radius: 5px
+    }
+
+    .ai {
+      background: #f1f8e9;
+      border-bottom-left-radius: 5px
+    }
+
+    .input-area {
+      display: flex;
+      gap: 10px
+    }
+
+    input {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #a5d6a7;
+      border-radius: 25px;
+      font-size: 16px;
+      outline: none
+    }
+
+    button {
+      background: #2e7d32;
+      color: white;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.2s
+    }
+
+    button:hover {
+      background: #1b5e20;
+      transform: scale(1.05)
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 14px;
+      color: #555
+    }
+
+    .whale {
+      font-size: 24px;
+      margin-right: 8px
+    }
+
+    .function-buttons {
+      display: flex;
+      justify-content: space-around;
+      gap: 10px;
+      margin: 20px 0;
+      flex-wrap: wrap
+    }
+
+    .function-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 12px 15px;
+      background: linear-gradient(135deg, #66bb6a 0%, #4caf50 100%);
+      color: white;
+      border: none;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center
+    }
+
+    .function-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(76, 175, 80, 0.4);
+      background: linear-gradient(135deg, #81c784 0%, #66bb6a 100%)
+    }
+
+    .function-btn-icon {
+      font-size: 24px
+    }
+
+    .function-btn-text {
+      font-size: 13px
+    }
+
+    .calculator-panel {
+      background: white;
+      border-radius: 12px;
+      margin: 20px 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      overflow: hidden
+    }
+
+    .calculator-header {
+      background: linear-gradient(135deg, #66bb6a 0%, #4caf50 100%);
+      color: white;
+      padding: 15px 20px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.3s ease
+    }
+
+    .calculator-header:hover {
+      background: linear-gradient(135deg, #81c784 0%, #66bb6a 100%)
+    }
+
+    .calculator-title {
+      font-size: 18px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .calculator-toggle {
+      font-size: 24px;
+      transition: transform 0.3s ease
+    }
+
+    .calculator-toggle.active {
+      transform: rotate(180deg)
+    }
+
+    .calculator-content {
+      display: none;
+      padding: 20px
+    }
+
+    .calculator-content.active {
+      display: block
+    }
+
+    .rules-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      font-size: 14px
+    }
+
+    .rules-table th,
+    .rules-table td {
+      border: 1px solid #81c784;
+      padding: 10px;
+      text-align: left
+    }
+
+    .rules-table th {
+      background: #e8f5e9;
+      color: #2e7d32;
+      font-weight: bold
+    }
+
+    .rules-table tr:hover {
+      background: #f1f8e9
+    }
+
+    .calculator-form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px
+    }
+
+    .form-group label {
+      font-weight: bold;
+      color: #2e7d32
+    }
+
+    .form-group select,
+    .form-group input {
+      padding: 10px;
+      border: 2px solid #a5d6a7;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none
+    }
+
+    .form-group select:focus,
+    .form-group input:focus {
+      border-color: #4caf50
+    }
+
+    .calculate-btn {
+      background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease
+    }
+
+    .calculate-btn:hover {
+      background: linear-gradient(135deg, #66bb6a 0%, #4caf50 100%);
+      transform: scale(1.02)
+    }
+
+    .result-area {
+      background: #f1f8e9;
+      border-radius: 8px;
+      padding: 15px;
+      margin-top: 15px;
+      display: none
+    }
+
+    .result-area.active {
+      display: block
+    }
+
+    .result-title {
+      font-weight: bold;
+      color: #2e7d32;
+      margin-bottom: 10px;
+      font-size: 16px
+    }
+
+    .result-content {
+      font-size: 18px;
+      color: #4caf50;
+      font-weight: bold;
+      margin-bottom: 10px
+    }
+
+    .result-detail {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 10px
+    }
+
+    .share-btn {
+      background: #2e7d32;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.3s ease
+    }
+
+    .share-btn:hover {
+      background: #1b5e20
+    }
+
+    .behavior-note {
+      background: #fff3e0;
+      border-left: 4px solid #ff9800;
+      padding: 10px 15px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: #e65100
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center
+    }
+
+    .modal-overlay.active {
+      display: flex
+    }
+
+    .modal {
+      position: relative;
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      animation: modalSlideIn 0.3s ease
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .modal-header {
+      text-align: center;
+      margin-bottom: 25px
+    }
+
+    .modal-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #2e7d32;
+      margin-bottom: 5px
+    }
+
+    .modal-subtitle {
+      font-size: 14px;
+      color: #666
+    }
+
+    .modal-tabs {
+      display: flex;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #e8f5e9
+    }
+
+    .modal-tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      color: #666;
+      transition: all 0.3s ease;
+      border-bottom: 3px solid transparent
+    }
+
+    .modal-tab.active {
+      color: #4caf50;
+      border-bottom-color: #4caf50
+    }
+
+    .modal-tab:hover {
+      color: #4caf50
+    }
+
+    .modal-form {
+      display: none
+    }
+
+    .modal-form.active {
+      display: block
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #a5d6a7;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 15px;
+      outline: none;
+      transition: border-color 0.3s ease
+    }
+
+    .form-input:focus {
+      border-color: #4caf50
+    }
+
+    .form-input::placeholder {
+      color: #999
+    }
+
+    .modal-btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 10px
+    }
+
+    .modal-btn:hover {
+      background: linear-gradient(135deg, #66bb6a 0%, #4caf50 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3)
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 36px;
+      height: 36px;
+      background: #f5f5f5;
+      border: 2px solid #ddd;
+      border-radius: 50%;
+      font-size: 20px;
+      color: #666;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      font-weight: bold
+    }
+
+    .modal-close:hover {
+      background: #e0e0e0;
+      border-color: #bbb;
+      color: #333;
+      transform: rotate(90deg)
+    }
+
+    .modal-footer {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 13px;
+      color: #666
+    }
+
+    .modal-footer a {
+      color: #4caf50;
+      text-decoration: none;
+      font-weight: bold
+    }
+
+    .modal-footer a:hover {
+      text-decoration: underline
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <button class="login-btn" id="loginBtn" onclick="handleLogin()">登录</button>
+    <div class="whale">🐬</div>
+    <h1>珠小碳 · 珠海碳普惠助手</h1>
+    <p>问政策 · 查积分 · 推荐低碳生活（测试版）</p>
+  </header>
+
+  <div class="function-buttons">
+    <button class="function-btn">
+      <span class="function-btn-icon">📋</span>
+      <span class="function-btn-text">每日任务</span>
+    </button>
+    <button class="function-btn">
+      <span class="function-btn-icon">🌱</span>
+      <span class="function-btn-text">低碳场景</span>
+    </button>
+    <button class="function-btn" onclick="window.location.href='兑换商城.html'">
+      <span class="function-btn-icon">🛒</span>
+      <span class="function-btn-text">兑换商城</span>
+    </button>
+    <button class="function-btn">
+      <span class="function-btn-icon">👤</span>
+      <span class="function-btn-text">个人中心</span>
+    </button>
+    <button class="function-btn">
+      <span class="function-btn-icon">📜</span>
+      <span class="function-btn-text">积分规则</span>
+    </button>
+  </div>
+
+  <div class="chat-box" id="chatBox">
+    <div class="msg ai">你好呀！我是珠海碳普惠小助手「珠小碳」～<br>✨ 试试问：<br>• 坐珠海公交积几分？<br>• 今天有什么低碳活动？<br>• 光盘行动怎么积分？</div>
+  </div>
+
+  <div class="input-area">
+    <input type="text" id="userInput" placeholder="输入问题，例如：坐K11路公交积几分？" onkeypress="if(event.key==='Enter') send()">
+    <button onclick="send()">➤</button>
+  </div>
+
+  <div class="footer">
+    <p>💡 测试数据24小时清除 | 依据《个人信息保护法》 | 珠海市生态环境局指导（筹备中）</p>
+    <p style="margin-top:5px; font-weight:bold; color:#d32f2f">【大学生创新实践项目 · 非官方平台】</p>
+  </div>
+
+  <div style="text-align:center; margin-top:20px; margin-bottom:20px">
+    <button onclick="window.location.href='index.html'"
+      style="width:auto; height:auto; padding:12px 30px; border-radius:25px; font-size:16px">← 返回首页</button>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div class="modal-header">
+        <div class="modal-title">欢迎来到珠小碳</div>
+        <div class="modal-subtitle">珠海碳普惠智能助手</div>
+      </div>
+      <div class="modal-tabs">
+        <div class="modal-tab active" onclick="switchTab('login')">登录</div>
+        <div class="modal-tab" onclick="switchTab('register')">注册</div>
+      </div>
+      <form class="modal-form active" id="loginForm" onsubmit="handleLoginSubmit(event)">
+        <input type="text" class="form-input" id="loginAccount" placeholder="手机号或邮箱" required>
+        <input type="password" class="form-input" id="loginPassword" placeholder="密码" required>
+        <button type="submit" class="modal-btn">登录</button>
+      </form>
+      <form class="modal-form" id="registerForm" onsubmit="handleRegisterSubmit(event)">
+        <input type="text" class="form-input" id="registerAccount" placeholder="手机号或邮箱" required>
+        <input type="password" class="form-input" id="registerPassword" placeholder="设置密码" required>
+        <input type="password" class="form-input" id="registerConfirmPassword" placeholder="确认密码" required>
+        <button type="submit" class="modal-btn">注册</button>
+      </form>
+      <div class="modal-footer">
+        <span id="modalFooterText">还没有账号？</span>
+        <a href="#" onclick="switchTab('register')">立即注册</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById('chatBox');
+    const userInput = document.getElementById('userInput');
+
+    function addMsg(content, isUser = false) {
+      const div = document.createElement('div');
+      div.className = `msg ${isUser ? 'user' : 'ai'}`;
+      div.innerHTML = content.replace(/\n/g, '<br>');
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function send() {
+      const msg = userInput.value.trim();
+      if (!msg) return;
+
+      addMsg(msg, true);
+      userInput.value = '';
+      addMsg('🐬 珠小碳思考中...');
+
+      try {
+        console.log('Sending request to backend...');
+
+        let apiUrl;
+        if (window.location.hostname === 'localhost') {
+          apiUrl = 'http://localhost:5000/api/chat';
+        } else if (window.location.hostname.includes('netlify.app')) {
+          apiUrl = '/.netlify/functions/chat';
+        } else {
+          apiUrl = '/api/chat';
+        }
+
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: msg
+          })
+        });
+
+        console.log('Response status:', res.status);
+
+        const data = await res.json();
+        console.log('Response data:', data);
+
+        chatBox.lastChild.remove();
+
+        if (data.reply) {
+          addMsg(data.reply);
+        } else if (data.error) {
+          addMsg(`⚠️ ${data.error}`);
+          console.error('API Error:', data.error);
+        } else {
+          addMsg('哎呀，珠小碳暂时无法回答这个问题，请稍后再试～');
+        }
+      } catch (e) {
+        chatBox.lastChild.remove();
+        addMsg('⚠️ 无法连接到后端服务，请确保服务器正在运行');
+        console.error('Network Error:', e);
+      }
+    }
+
+    function handleLogin() {
+      const loginBtn = document.getElementById('loginBtn');
+      const isLoggedIn = loginBtn.classList.contains('logged-in');
+
+      if (isLoggedIn) {
+        if (confirm('确定要退出登录吗？')) {
+          loginBtn.classList.remove('logged-in');
+          loginBtn.textContent = '登录';
+          localStorage.removeItem('isLoggedIn');
+          localStorage.removeItem('userInfo');
+          addMsg('👋 已退出登录');
+        }
+      } else {
+        document.getElementById('modalOverlay').classList.add('active');
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('active');
+      document.getElementById('loginForm').reset();
+      document.getElementById('registerForm').reset();
+    }
+
+    function switchTab(tab) {
+      const loginTab = document.querySelector('.modal-tab:first-child');
+      const registerTab = document.querySelector('.modal-tab:last-child');
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const modalFooterText = document.getElementById('modalFooterText');
+      const modalFooterLink = document.querySelector('.modal-footer a');
+
+      if (tab === 'login') {
+        loginTab.classList.add('active');
+        registerTab.classList.remove('active');
+        loginForm.classList.add('active');
+        registerForm.classList.remove('active');
+        modalFooterText.textContent = '还没有账号？';
+        modalFooterLink.textContent = '立即注册';
+        modalFooterLink.setAttribute('onclick', "switchTab('register')");
+      } else {
+        registerTab.classList.add('active');
+        loginTab.classList.remove('active');
+        registerForm.classList.add('active');
+        loginForm.classList.remove('active');
+        modalFooterText.textContent = '已有账号？';
+        modalFooterLink.textContent = '立即登录';
+        modalFooterLink.setAttribute('onclick', "switchTab('login')");
+      }
+    }
+
+    function handleLoginSubmit(event) {
+      event.preventDefault();
+      const account = document.getElementById('loginAccount').value;
+      const password = document.getElementById('loginPassword').value;
+
+      const users = JSON.parse(localStorage.getItem('users') || '{}');
+
+      if (users[account] && users[account].password === password) {
+        const loginBtn = document.getElementById('loginBtn');
+        loginBtn.classList.add('logged-in');
+        loginBtn.textContent = users[account].username || account;
+        localStorage.setItem('isLoggedIn', account);
+        localStorage.setItem('userInfo', JSON.stringify(users[account]));
+
+        closeModal();
+        addMsg(`🎉 欢迎回来，${users[account].username || account}！`);
+      } else {
+        alert('账号或密码错误，请重试');
+      }
+    }
+
+    function handleRegisterSubmit(event) {
+      event.preventDefault();
+      const account = document.getElementById('registerAccount').value;
+      const password = document.getElementById('registerPassword').value;
+      const confirmPassword = document.getElementById('registerConfirmPassword').value;
+
+      if (password !== confirmPassword) {
+        alert('两次输入的密码不一致，请重试');
+        return;
+      }
+
+      if (password.length < 6) {
+        alert('密码长度不能少于6位');
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem('users') || '{}');
+
+      if (users[account]) {
+        alert('该账号已存在，请直接登录');
+        return;
+      }
+
+      users[account] = {
+        account: account,
+        password: password,
+        username: account.split('@')[0].substring(0, 8),
+        createdAt: new Date().toISOString()
+      };
+
+      localStorage.setItem('users', JSON.stringify(users));
+
+      alert('注册成功！请登录');
+      switchTab('login');
+    }
+
+    function checkLoginStatus() {
+      const savedAccount = localStorage.getItem('isLoggedIn');
+      const loginBtn = document.getElementById('loginBtn');
+
+      if (savedAccount) {
+        const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+        loginBtn.classList.add('logged-in');
+        loginBtn.textContent = userInfo.username || savedAccount;
+      }
+    }
+
+    setTimeout(() => userInput.focus(), 300);
+    checkLoginStatus();
+  </script>
+</body>
+
+</html>
